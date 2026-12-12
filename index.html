@@ -218,15 +218,15 @@
         </div>
     </div>
 
-    <!-- 2. 메시지 읽기 모달 (편지지 스타일) -->
+  <!-- 2. 메시지 읽기 모달 (편지지 스타일) -->
     <div id="read-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="closeReadModal(event)">
-        <div class="w-full max-w-sm bg-[#fffbeb] text-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-red-700/80 relative transform transition-all" onclick="event.stopPropagation()">
+        <div class="w-full max-w-sm bg-[#fffbeb] text-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl border-4 border-red-700/80 relative transform transition-all" onclick="event.stopPropagation()">
             <!-- 상단 장식 리본/아이콘 -->
             <div class="absolute -top-7 left-1/2 -translate-x-1/2 w-14 h-14 bg-red-600 rounded-full flex items-center justify-center text-3xl shadow-lg border-4 border-[#fffbeb]" id="read-icon">
                 🎁
             </div>
 
-            <button onclick="closeReadModal()" class="absolute top-3 right-3 p-2 text-slate-400 hover:text-slate-700 rounded-full transition">
+            <button type="button" onclick="closeReadModal()" class="absolute top-3 right-3 p-2 text-slate-400 hover:text-slate-700 rounded-full transition cursor-pointer">
                 ✕
             </button>
 
@@ -236,46 +236,47 @@
             </div>
 
             <!-- 편지 본문 (일반 보기) -->
-            <div id="read-view-mode" class="my-5 min-h-[120px] max-h-[240px] overflow-y-auto px-2 flex items-center justify-center">
-                <p id="read-content" class="font-handwriting text-2xl sm:text-[26px] leading-relaxed text-slate-800 text-center whitespace-pre-wrap break-words">
+            <div id="read-view-mode" class="my-5 min-h-[120px] max-h-[240px] overflow-y-auto px-3 py-2 flex items-center justify-center">
+                <p id="read-content" class="w-full font-handwriting text-2xl leading-relaxed tracking-normal text-slate-800 text-center whitespace-pre-line break-keep">
                     메시지 내용
                 </p>
             </div>
 
-            <!-- 편지 본문 (관리자 수정 모드) -->
-            <div id="read-edit-mode" class="hidden my-4 space-y-2">
+            <!-- 편지 본문 (수정 모드) -->
+            <div id="read-edit-mode" class="hidden my-4 space-y-2.5">
                 <input type="text" id="edit-sender-input" maxlength="15" placeholder="보낸 사람"
-                    class="w-full px-3 py-1.5 bg-white border border-amber-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-red-500">
+                    class="w-full px-3 py-2 bg-white border border-amber-300 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-red-500">
                 <textarea id="edit-content-input" rows="4" maxlength="200"
-                    class="w-full px-3 py-2 bg-white border border-amber-300 rounded-lg text-sm text-slate-800 resize-none focus:outline-none focus:border-red-500"></textarea>
+                    class="w-full px-3 py-2 bg-white border border-amber-300 rounded-lg text-sm leading-relaxed text-slate-800 resize-none focus:outline-none focus:border-red-500"></textarea>
                 <div class="flex justify-end gap-2">
-                    <button type="button" onclick="cancelEditMessage()" class="px-3 py-1 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg transition">
+                    <button type="button" onclick="cancelEditMessage()" class="px-3 py-1.5 text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg transition cursor-pointer">
                         취소
                     </button>
-                    <button type="button" onclick="saveEditedMessage()" class="px-3 py-1 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition">
+                    <button type="button" onclick="saveEditedMessage()" class="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition cursor-pointer">
                         저장
                     </button>
                 </div>
             </div>
 
-            <!-- 보낸 사람 -->
-            <div class="pt-3 border-t border-amber-200/80 flex items-center justify-between text-sm">
-                <span id="read-date" class="text-xs text-slate-400">2026.12.25</span>
-                <p class="font-bold text-slate-700">
+            <!-- 날짜 및 보낸 사람 -->
+            <div class="pt-3 border-t border-amber-200/80 flex items-baseline justify-between gap-3 text-sm">
+                <span id="read-date" class="text-xs text-slate-400 shrink-0">2026.12.25</span>
+                <p class="font-bold text-slate-700 text-right break-keep">
                     From. <span id="read-sender" class="text-red-700">보낸이</span>
                 </p>
             </div>
 
-            <!-- 관리자 수정 / 삭제 버튼 -->
-            <div class="mt-3 pt-2 border-t border-amber-200/50 flex justify-end gap-3 text-xs">
-                <button type="button" onclick="startEditMessage()" class="text-slate-500 hover:text-amber-700 font-medium transition cursor-pointer">
+            <!-- 수정 / 삭제 버튼 -->
+            <div class="mt-3 pt-2 border-t border-amber-200/50 flex justify-end gap-4 text-xs">
+                <button type="button" onclick="startEditMessage()" class="text-slate-600 hover:text-amber-700 font-medium transition cursor-pointer">
                     ✏️ 수정
                 </button>
-                <button type="button" onclick="deleteCurrentMessage()" class="text-slate-500 hover:text-red-600 font-medium transition cursor-pointer">
+                <button type="button" onclick="deleteCurrentMessage()" class="text-slate-600 hover:text-red-600 font-medium transition cursor-pointer">
                     🗑️ 삭제
                 </button>
             </div>
         </div>
+    </div>
         
             <!-- 상단 장식 리본/아이콘 -->
             <div class="absolute -top-7 left-1/2 -translate-x-1/2 w-14 h-14 bg-red-600 rounded-full flex items-center justify-center text-3xl shadow-lg border-4 border-[#fffbeb]" id="read-icon">
@@ -309,10 +310,117 @@
     </div>
 
     <!-- Firebase SDK 추가 (데이터 저장용) -->
-    <script type="module">
+   <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getDatabase, ref, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
+        const firebaseConfig = {
+            databaseURL: "https://rollinghyeok-default-rtdb.firebaseio.com/"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const messagesRef = ref(db, 'tree_messages');
+
+        let messages = [];
+        let currentMsg = null;
+        let selectedEmoji = '🔴';
+
+        onValue(messagesRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                messages = Object.entries(data).map(([key, value]) => ({
+                    firebaseKey: key,
+                    ...value
+                }));
+            } else {
+                messages = [];
+            }
+            renderTreeOrnaments();
+        });
+
+        window.openReadModal = function(msg) {
+            currentMsg = msg;
+            document.getElementById('read-icon').textContent = msg.emoji;
+            document.getElementById('read-content').textContent = msg.content;
+            document.getElementById('read-sender').textContent = msg.sender;
+            document.getElementById('read-date').textContent = msg.date;
+
+            cancelEditMessage();
+
+            const modal = document.getElementById('read-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeReadModal = function(event) {
+            if (event && event.target !== event.currentTarget) return;
+            cancelEditMessage();
+            currentMsg = null;
+            const modal = document.getElementById('read-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.startEditMessage = function() {
+            if (!currentMsg) return;
+            document.getElementById('edit-sender-input').value = currentMsg.sender;
+            document.getElementById('edit-content-input').value = currentMsg.content;
+            document.getElementById('read-view-mode').classList.add('hidden');
+            document.getElementById('read-edit-mode').classList.remove('hidden');
+        };
+
+        window.cancelEditMessage = function() {
+            document.getElementById('read-edit-mode').classList.add('hidden');
+            document.getElementById('read-view-mode').classList.remove('hidden');
+        };
+
+        window.saveEditedMessage = function() {
+            if (!currentMsg || !currentMsg.firebaseKey) return;
+
+            const updatedSender = document.getElementById('edit-sender-input').value.trim();
+            const updatedContent = document.getElementById('edit-content-input').value.trim();
+
+            if (!updatedSender || !updatedContent) {
+                showToast('보내는 사람과 메시지를 모두 입력해주세요.');
+                return;
+            }
+
+            const targetRef = ref(db, `tree_messages/${currentMsg.firebaseKey}`);
+            update(targetRef, {
+                sender: updatedSender,
+                content: updatedContent
+            })
+                .then(() => {
+                    currentMsg.sender = updatedSender;
+                    currentMsg.content = updatedContent;
+                    document.getElementById('read-sender').textContent = updatedSender;
+                    document.getElementById('read-content').textContent = updatedContent;
+                    cancelEditMessage();
+                    showToast('✏️ 메시지가 수정되었어요!');
+                })
+                .catch((error) => {
+                    console.error(error);
+                    showToast('수정 중 오류가 발생했습니다.');
+                });
+        };
+
+        window.deleteCurrentMessage = function() {
+            if (!currentMsg || !currentMsg.firebaseKey) return;
+            if (!confirm('이 응원 메시지를 정말 삭제할까요?')) return;
+
+            const targetRef = ref(db, `tree_messages/${currentMsg.firebaseKey}`);
+            remove(targetRef)
+                .then(() => {
+                    showToast('🗑️ 메시지가 삭제되었어요.');
+                    closeReadModal();
+                })
+                .catch((error) => {
+                    console.error(error);
+                    showToast('삭제 중 오류가 발생했습니다.');
+                });
+        };
+    </script>
         // 1. 본인의 Firebase Realtime Database 주소를 입력하세요 (맨 뒤 슬래시 / 제외)
         const firebaseConfig = {
             databaseURL: "https://rollinghyeok-default-rtdb.firebaseio.com/"
