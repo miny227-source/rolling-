@@ -309,22 +309,47 @@
         </div>
     </div>
 
-    <!-- Firebase SDK 추가 (데이터 저장용) -->
-   <script type="module">
+<!-- Firebase SDK 추가 (데이터 저장용) -->
+    <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
+        // 1. 본인의 Firebase Realtime Database 주소를 입력하세요 (맨 뒤 슬래시 / 제외)
         const firebaseConfig = {
             databaseURL: "https://rollinghyeok-default-rtdb.firebaseio.com/"
         };
 
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
-        const messagesRef = ref(db, 'tree_messages');
+        const messagesRef = ref(db, 'tree_messages'); // 데이터가 저장될 폴더 이름
+
+        const ORNAMENT_TYPES = [
+            { id: 'ball-red', emoji: '🔴', label: '빨간 볼' },
+            { id: 'ball-gold', emoji: '🟡', label: '황금 볼' },
+            { id: 'gift', emoji: '🎁', label: '선물상자' },
+            { id: 'bell', emoji: '🔔', label: '황금종' },
+            { id: 'cookie', emoji: '🍪', label: '진저쿠키' },
+            { id: 'sock', emoji: '🧦', label: '산타양말' },
+            { id: 'snowman', emoji: '⛄', label: '눈사람' },
+            { id: 'candy', emoji: '🍭', label: '사탕' },
+            { id: 'ribbon', emoji: '🎀', label: '리본' },
+            { id: 'star', emoji: '🌟', label: '반짝별' },
+            { id: 'angel', emoji: '👼', label: '천사' },
+            { id: 'heart', emoji: '💖', label: '하트' }
+        ];
+
+        const TREE_SLOTS = [
+            { x: 50, y: 24 },
+            { x: 42, y: 33 }, { x: 58, y: 33 },
+            { x: 35, y: 44 }, { x: 50, y: 43 }, { x: 65, y: 44 },
+            { x: 30, y: 55 }, { x: 44, y: 54 }, { x: 57, y: 55 }, { x: 70, y: 55 },
+            { x: 25, y: 66 }, { x: 38, y: 65 }, { x: 51, y: 66 }, { x: 63, y: 65 }, { x: 75, y: 66 },
+            { x: 20, y: 77 }, { x: 32, y: 76 }, { x: 45, y: 77 }, { x: 57, y: 76 }, { x: 69, y: 77 }, { x: 80, y: 77 }
+        ];
 
         let messages = [];
         let currentMsg = null;
-        let selectedEmoji = '🔴';
+        let selectedEmoji = ORNAMENT_TYPES[0].emoji;
 
         onValue(messagesRef, (snapshot) => {
             const data = snapshot.val();
@@ -339,13 +364,127 @@
             renderTreeOrnaments();
         });
 
+        window.addEventListener('DOMContentLoaded', () => {
+            createSnowflakes();
+            renderOrnamentSelector();
+            setupTextareaCounter();
+        });
+
+        window.handleAddMessage = function(e) {
+            e.preventDefault();
+            const senderInput = document.getElementById('sender-name');
+            const contentInput = document.getElementById('message-content');
+
+            const sender = senderInput.value.trim();
+            const content = contentInput.value.trim();
+            if (!sender || !content) return;
+
+            const today = new Date();
+            const dateStr = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
+
+            const newMsg = {
+                id: Date.now(),
+                sender: sender,
+                content: content,
+                emoji: selectedEmoji,
+                date: dateStr
+            };
+
+            push(messagesRef, newMsg)
+                .then(() => {
+                    closeWriteModal();
+                    senderInput.value = '';
+                    contentInput.value = '';
+                    document.getElementById('char-count').textContent = '0';
+                    showToast('🎄 트리에 따뜻한 응원 오너먼트가 달렸어요!');
+                })
+                .catch((error) => {
+                    console.error(error);
+                    showToast('저장 중 오류가 발생했습니다.');
+                });
+        };
+
+        function createSnowflakes() {
+            const container = document.getElementById('snow-container');
+            const snowChars = ['❄', '❅', '❆', '•'];
+            for (let i = 0; i < 35; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.textContent = snowChars[Math.floor(Math.random() * snowChars.length)];
+                flake.style.fontSize = `${Math.random() * 14 + 8}px`;
+                flake.style.left = `${Math.random() * 100}vw`;
+                flake.style.animationDuration = `${Math.random() * 8 + 6}s`;
+                flake.style.animationDelay = `-${Math.random() * 5}s`;
+                flake.style.opacity = Math.random() * 0.6 + 0.2;
+                container.appendChild(flake);
+            }
+        }
+
+        function renderTreeOrnaments() {
+            const layer = document.getElementById('ornaments-layer');
+            const countEl = document.getElementById('message-count');
+            layer.innerHTML = '';
+            countEl.textContent = messages.length;
+
+            messages.forEach((msg, index) => {
+                const slot = TREE_SLOTS[index % TREE_SLOTS.length];
+                const overflowOffset = index >= TREE_SLOTS.length ? ((index % 5) - 2) * 3 : 0;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ornament-item absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group focus:outline-none';
+                btn.style.left = `${slot.x + overflowOffset}%`;
+                btn.style.top = `${slot.y}%`;
+                btn.style.animationDelay = `${(index * 0.3) % 2}s`;
+
+                btn.innerHTML = `
+                    <span class="text-2xl sm:text-3xl drop-shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-transform">${msg.emoji}</span>
+                    <span class="mt-0.5 px-1.5 py-0.5 text-[10px] sm:text-[11px] font-medium bg-slate-900/80 text-white rounded-full border border-white/15 whitespace-nowrap shadow-sm group-hover:bg-red-600 group-hover:border-red-400 transition-colors">
+                        ${escapeHtml(msg.sender)}
+                    </span>
+                `;
+                btn.onclick = () => openReadModal(msg);
+                layer.appendChild(btn);
+            });
+        }
+
+        function renderOrnamentSelector() {
+            const selector = document.getElementById('ornament-selector');
+            selector.innerHTML = '';
+            ORNAMENT_TYPES.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const isSelected = item.emoji === selectedEmoji;
+                btn.className = `p-2 rounded-xl border text-xl flex items-center justify-center transition cursor-pointer ${
+                    isSelected ? 'bg-amber-500/30 border-amber-400 scale-105 shadow-md' : 'bg-slate-800 border-slate-700 hover:bg-slate-700'
+                }`;
+                btn.textContent = item.emoji;
+                btn.onclick = () => {
+                    selectedEmoji = item.emoji;
+                    renderOrnamentSelector();
+                };
+                selector.appendChild(btn);
+            });
+        }
+
+        window.openWriteModal = function() {
+            const modal = document.getElementById('write-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeWriteModal = function() {
+            const modal = document.getElementById('write-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
         window.openReadModal = function(msg) {
             currentMsg = msg;
             document.getElementById('read-icon').textContent = msg.emoji;
             document.getElementById('read-content').textContent = msg.content;
             document.getElementById('read-sender').textContent = msg.sender;
             document.getElementById('read-date').textContent = msg.date;
-
             cancelEditMessage();
 
             const modal = document.getElementById('read-modal');
@@ -420,188 +559,6 @@
                     showToast('삭제 중 오류가 발생했습니다.');
                 });
         };
-    </script>
-        // 1. 본인의 Firebase Realtime Database 주소를 입력하세요 (맨 뒤 슬래시 / 제외)
-        const firebaseConfig = {
-            databaseURL: "https://rollinghyeok-default-rtdb.firebaseio.com/"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-        const messagesRef = ref(db, 'tree_messages'); // 데이터가 저장될 폴더 이름
-
-        const ORNAMENT_TYPES = [
-            { id: 'ball-red', emoji: '🔴', label: '빨간 볼' },
-            { id: 'ball-gold', emoji: '🟡', label: '황금 볼' },
-            { id: 'gift', emoji: '🎁', label: '선물상자' },
-            { id: 'bell', emoji: '🔔', label: '황금종' },
-            { id: 'cookie', emoji: '🍪', label: '진저쿠키' },
-            { id: 'sock', emoji: '🧦', label: '산타양말' },
-            { id: 'snowman', emoji: '⛄', label: '눈사람' },
-            { id: 'candy', emoji: '🍭', label: '사탕' },
-            { id: 'ribbon', emoji: '🎀', label: '리본' },
-            { id: 'star', emoji: '🌟', label: '반짝별' },
-            { id: 'angel', emoji: '👼', label: '천사' },
-            { id: 'heart', emoji: '💖', label: '하트' }
-        ];
-
-        const TREE_SLOTS = [
-            { x: 50, y: 24 },
-            { x: 42, y: 33 }, { x: 58, y: 33 },
-            { x: 35, y: 44 }, { x: 50, y: 43 }, { x: 65, y: 44 },
-            { x: 30, y: 55 }, { x: 44, y: 54 }, { x: 57, y: 55 }, { x: 70, y: 55 },
-            { x: 25, y: 66 }, { x: 38, y: 65 }, { x: 51, y: 66 }, { x: 63, y: 65 }, { x: 75, y: 66 },
-            { x: 20, y: 77 }, { x: 32, y: 76 }, { x: 45, y: 77 }, { x: 57, y: 76 }, { x: 69, y: 77 }, { x: 80, y: 77 }
-        ];
-
-        let messages = [];
-        let selectedEmoji = ORNAMENT_TYPES[0].emoji;
-
-        // [핵심 변경] DB에서 실시간으로 메시지 불러오기 (새로고침 & 링크 공유 동기화)
-        onValue(messagesRef, (snapshot) => {
-            const data = snapshot.val();
-            if (data) {
-                // Firebase 객체 데이터를 배열로 변환
-                messages = Object.values(data);
-            } else {
-                messages = [];
-            }
-            renderTreeOrnaments();
-        });
-
-        window.addEventListener('DOMContentLoaded', () => {
-            createSnowflakes();
-            renderOrnamentSelector();
-            setupTextareaCounter();
-        });
-
-        // [핵심 변경] 새 응원 메시지를 Firebase DB에 영구 저장
-        window.handleAddMessage = function(e) {
-            e.preventDefault();
-            const senderInput = document.getElementById('sender-name');
-            const contentInput = document.getElementById('message-content');
-
-            const sender = senderInput.value.trim();
-            const content = contentInput.value.trim();
-            if (!sender || !content) return;
-
-            const today = new Date();
-            const dateStr = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
-
-            const newMsg = {
-                id: Date.now(),
-                sender: sender,
-                content: content,
-                emoji: selectedEmoji,
-                date: dateStr
-            };
-
-            // DB에 데이터 전송 (저장 완료 시 onValue가 자동 실행되어 화면이 갱신됨)
-            push(messagesRef, newMsg)
-                .then(() => {
-                    closeWriteModal();
-                    senderInput.value = '';
-                    contentInput.value = '';
-                    document.getElementById('char-count').textContent = '0';
-                    showToast('🎄 트리에 따뜻한 응원 오너먼트가 달렸어요!');
-                })
-                .catch((error) => {
-                    console.error(error);
-                    showToast('저장 중 오류가 발생했습니다.');
-                });
-        };
-
-        // --- 아래는 기존 UI 렌더링 및 모달 함수들 (type="module" 대응을 위해 window에 등록) ---
-        function createSnowflakes() {
-            const container = document.getElementById('snow-container');
-            const snowChars = ['❄', '❅', '❆', '•'];
-            for (let i = 0; i < 35; i++) {
-                const flake = document.createElement('div');
-                flake.className = 'snowflake';
-                flake.textContent = snowChars[Math.floor(Math.random() * snowChars.length)];
-                flake.style.fontSize = `${Math.random() * 14 + 8}px`;
-                flake.style.left = `${Math.random() * 100}vw`;
-                flake.style.animationDuration = `${Math.random() * 8 + 6}s`;
-                flake.style.animationDelay = `-${Math.random() * 5}s`;
-                flake.style.opacity = Math.random() * 0.6 + 0.2;
-                container.appendChild(flake);
-            }
-        }
-
-        function renderTreeOrnaments() {
-            const layer = document.getElementById('ornaments-layer');
-            const countEl = document.getElementById('message-count');
-            layer.innerHTML = '';
-            countEl.textContent = messages.length;
-
-            messages.forEach((msg, index) => {
-                const slot = TREE_SLOTS[index % TREE_SLOTS.length];
-                const overflowOffset = index >= TREE_SLOTS.length ? ((index % 5) - 2) * 3 : 0;
-                
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'ornament-item absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group focus:outline-none';
-                btn.style.left = `${slot.x + overflowOffset}%`;
-                btn.style.top = `${slot.y}%`;
-                btn.style.animationDelay = `${(index * 0.3) % 2}s`;
-
-                btn.innerHTML = `
-                    <span class="text-2xl sm:text-3xl drop-shadow-[0_4px_6px_rgba(0,0,0,0.5)] transition-transform">${msg.emoji}</span>
-                    <span class="mt-0.5 px-1.5 py-0.5 text-[10px] sm:text-[11px] font-medium bg-slate-900/80 text-white rounded-full border border-white/15 whitespace-nowrap shadow-sm group-hover:bg-red-600 group-hover:border-red-400 transition-colors">
-                        ${escapeHtml(msg.sender)}
-                    </span>
-                `;
-                btn.onclick = () => openReadModal(msg);
-                layer.appendChild(btn);
-            });
-        }
-
-        function renderOrnamentSelector() {
-            const selector = document.getElementById('ornament-selector');
-            selector.innerHTML = '';
-            ORNAMENT_TYPES.forEach((item) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                const isSelected = item.emoji === selectedEmoji;
-                btn.className = `p-2 rounded-xl border text-xl flex items-center justify-center transition cursor-pointer ${
-                    isSelected ? 'bg-amber-500/30 border-amber-400 scale-105 shadow-md' : 'bg-slate-800 border-slate-700 hover:bg-slate-700'
-                }`;
-                btn.textContent = item.emoji;
-                btn.onclick = () => {
-                    selectedEmoji = item.emoji;
-                    renderOrnamentSelector();
-                };
-                selector.appendChild(btn);
-            });
-        }
-
-        window.openWriteModal = function() {
-            const modal = document.getElementById('write-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        };
-
-        window.closeWriteModal = function() {
-            const modal = document.getElementById('write-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
-
-        window.openReadModal = function(msg) {
-            document.getElementById('read-icon').textContent = msg.emoji;
-            document.getElementById('read-content').textContent = msg.content;
-            document.getElementById('read-sender').textContent = msg.sender;
-            document.getElementById('read-date').textContent = msg.date;
-            const modal = document.getElementById('read-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        };
-
-        window.closeReadModal = function() {
-            const modal = document.getElementById('read-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
 
         function setupTextareaCounter() {
             const textarea = document.getElementById('message-content');
@@ -638,5 +595,5 @@
             return div.innerHTML;
         }
     </script>
-</body>
+```[cite: 3, 5, 6]
 </html>
